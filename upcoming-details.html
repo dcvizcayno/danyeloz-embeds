@@ -30,6 +30,14 @@
   .ozd-meta .k { font: 500 11.5px 'Oswald', 'Arial Narrow', sans-serif; letter-spacing: 2.5px; text-transform: uppercase; color: #b0101f; }
   .ozd-meta .v { font: 400 17px 'Oswald', 'Arial Narrow', sans-serif; color: #111; text-align: right; }
   .ozd-muted { font-size: 15px; color: #555; }
+  .ozd-presave { max-width: 440px; margin: 22px 0 0; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .ozd-pre { display: inline-block; background: #e3122a; color: #fff; text-decoration: none; padding: 12px 18px;
+    font: 500 13px 'Oswald', 'Arial Narrow', sans-serif; letter-spacing: 2.5px; text-transform: uppercase; }
+  .ozd-pre:hover, .ozd-pre:focus-visible { background: #111; outline: 2px solid #e3122a; outline-offset: 2px; }
+  .ozd-qr { margin: 0; display: flex; align-items: center; gap: 12px; }
+  .ozd-qr img { width: 112px; height: 112px; border: 1px solid #e6e2e2; background: #fff; padding: 4px; display: block; }
+  .ozd-qr figcaption { font: 400 13px 'Oswald', 'Arial Narrow', sans-serif; letter-spacing: 1px; color: #555; max-width: 150px; line-height: 1.4; }
+  .ozd-qr figcaption b { display: block; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; font-size: 11.5px; color: #b0101f; }
   @media (max-width: 480px) {
     .ozd-title { font-size: 36px; }
     .ozd-lead { font-size: 18px; }
@@ -49,7 +57,10 @@
   var DATE_LABEL   = 'To Be Released';
   var READ_MORE    = 'Read the story';
   var READ_LESS    = 'Show less';
-  var SHOW = { title: true, lead: true, story: true, date: true, type: true, genre: true, label: false, isrc: true, upc: true };
+  var SHOW = { title: true, lead: true, story: true, date: true, type: true, genre: true, label: false, isrc: true, upc: true, presave: true };
+  var PRESAVE_TEXT = 'Pre-save on Spotify';      // button for distro_kid_presave_url
+  var QR_TITLE     = 'Spotify Pre-Save QR';      // shown next to presave_qr
+  var QR_NOTE      = 'Scan with your phone camera';
   var NOTHING_TEXT = 'New music is on the way. Stay tuned.';
   /* ============================================ */
 
@@ -97,6 +108,30 @@
     return p;
   }
   var metaBox = null;
+  // Only DistroKid HyperFollow pre-save pages, and only Drive-hosted QR images.
+  var PRESAVE_RE = /^https:\/\/(www\.)?distrokid\.com\/hyperfollow\/[\w.-]+\/[\w.%-]+\/?$/i;
+  function driveImg(link) {
+    var m = String(link || '').match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{20,})/i);
+    return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : '';
+  }
+  function presaveBlock(s) {
+    var url = String(s.distro_kid_presave_url || '').trim();
+    if (!PRESAVE_RE.test(url)) return;
+    var box = el('div', 'ozd-presave');
+    var a = el('a', 'ozd-pre', PRESAVE_TEXT); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', PRESAVE_TEXT + ': ' + s.song_title + ', opens in a new tab');
+    box.appendChild(a);
+    var src = driveImg(s.presave_qr);
+    if (src) {
+      var fig = el('figure', 'ozd-qr'), img = document.createElement('img');
+      img.alt = QR_TITLE + ' for ' + s.song_title; img.width = 112; img.height = 112;
+      img.onerror = function () { if (fig.parentNode) fig.parentNode.removeChild(fig); };
+      img.src = src;
+      var cap = el('figcaption'); cap.appendChild(el('b', null, QR_TITLE)); cap.appendChild(document.createTextNode(QR_NOTE));
+      fig.appendChild(img); fig.appendChild(cap); box.appendChild(fig);
+    }
+    root.appendChild(box);
+  }
   function meta(label, value) {
     if (!value) return;
     if (!metaBox || !metaBox.parentNode) { metaBox = el('div', 'ozd-metas'); root.appendChild(metaBox); }
@@ -133,6 +168,7 @@
     if (SHOW.label) meta('Label', s.record_label);
     if (SHOW.isrc) meta('ISRC', s.song_isrc);
     if (SHOW.upc) meta('UPC', s.song_upc);
+    if (SHOW.presave) presaveBlock(s);
   }
 
   fetch(SHEET_CSV).then(function (r) { return r.text(); }).then(parseCSV).catch(function () { return []; })

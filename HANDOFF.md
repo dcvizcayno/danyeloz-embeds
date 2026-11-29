@@ -70,7 +70,8 @@ Shared as **Anyone with the link: Viewer** so the widgets can read it. That mean
 `song_genre` ("Acoustic" puts a song on the Live page), `song_description` (first paragraph = intro line; blank line between paragraphs),
 `song_ISRC`, `song_qr`, `song_upc` (stored as text), `record_label`, `yt_video_link`, `spotify_link`, `appl_music_link`, `amazon_link`,
 `bandcamp_embed` (raw Bandcamp iframe code), `song_arts` (Google Drive share link, file shared "Anyone with the link"),
-`song_theme_1` and `song_theme_2` (added at the end by the Singles Page screen; Theme 1 is required once themes exist).
+`song_theme_1` and `song_theme_2` (added at the end by the Singles Page screen; Theme 1 is required once themes exist),
+`distro_kid_presave_url` (DistroKid HyperFollow pre-save link, only `https://distrokid.com/hyperfollow/...`) and `presave_qr` (Drive link of its QR, written only by the app). Both are added at the end on the first save with a pre-save link. Saving a new or changed link makes the QR automatically (`qrMakePresave_` in `QRCodeGenerator.gs`, same style and folder as the song QRs); a removed link clears it; links typed straight into the sheet get theirs from the sheet menu Song QR Tools > Generate Missing Pre-save QR Codes. `Code.gs` `onOpen` also adds the Song QR Tools and Amazon Back-Fill menus (one project can only have one `onOpen`).
 
 **Other tabs:** `features`: month (YYYY-MM), slot 1 to 3, song_id, yt_video_link, title, description.
 `explore`: order, visible, title, script, sub, text, link, image, focus.
@@ -146,12 +147,12 @@ All widgets live in danyeloz-embeds. Each has a **Settings** block at the top of
 
 | Page | Widgets |
 |---|---|
-| Home | `player.html` + `song-info.html` (Listen Now), `upcoming-player.html` + `upcoming-details.html` (Upcoming Release), `featured-videos.html`, `music-highlights.html`, `explore-music.html`, `videos.html?list=<key>` (Music Videos carousel; on the home page today as an inline embed-code block, to be swapped for the By URL embed, `docs/SETUP.md` 12) |
+| Home | `player.html` + `song-info.html` (Listen Now), `upcoming-player.html` + `upcoming-details.html` (Upcoming Release; details shows a Pre-save on Spotify button and the Spotify Pre-Save QR when the song has them), `featured-videos.html`, `music-highlights.html`, `explore-music.html`, `videos.html?list=<key>` (Music Videos carousel; on the home page today as an inline embed-code block, to be swapped for the By URL embed, `docs/SETUP.md` 12) |
 | Released | `explore-releases.html`, `release-shelf.html?type=Single|EP|Album|Holiday`; Singles page: `featured-singles.html` (10 picks, details left, player right, 01 to 10 strip), `explore-themes.html` (theme tiles, play button opens a small player, Read more, Share) |
 | EPs | `albums.html?page=ep`: the Albums design for EPs (EP tags, "Buy the EP", EP collections, Coming next for EPs). `EPS_URL` in Settings once the page address is known |
 | Albums | `albums.html`: Coming next banner on top (countdown, pre-order; hidden when nothing is coming; `NEXT_ON_TOP = false` moves it to the bottom), Now spinning hero, collection rows of covers, a sleeve in the album's color opens under its row (Bandcamp album player, story, Buy or Store, Share, installments listed). Falls back to albums with Bandcamp and a story if the tabs are empty. `albums.html?only=next` is just the banner for other pages; with nothing coming it shows the latest album |
 | Holiday Music | `holiday.html`: changes with the season by the date in Manila. Christmas Nov 1 to Dec 25 (snow, red and gold, countdown), New Year Dec 26 to Jan 6 (gold sparkles, Christmas songs), Valentine's Jan 25 to Feb 15 (blush, hearts, love songs), otherwise both collections and a countdown to the next season. Songs are picked automatically (Christmas: genre Holiday or a Christmas word in the title; Valentine's: romantic or love genre, or a love word in the title) unless a `seasonal` tab lists them (season, position, song_title). Preview with `?season=` or `?date=` |
-| Behind the Scenes | `tiny-desk.html`, `in-progress.html` |
+| Behind the Scenes | `tiny-desk.html`, `in-progress.html` (Coming next: Pre-save opens the DistroKid link, else the Bandcamp page; a small "Listen on Bandcamp" player under it when the song has Bandcamp code) |
 | Connect | `follow-along.html`, `letter.html` (Cognito), plus the Cognito contact form embed until Daniel swaps in `contact.html` (own contact form, Google Forms backend; `docs/SETUP.md` 10) |
 | Live | `acoustic-takes.html` (songs whose genre contains "Acoustic"), plus the Songkick widget |
 | Store | `available-now.html` (Bandcamp releases), `coming-soon.html` (merch waitlist, Production Vault) |
@@ -178,7 +179,7 @@ All widgets live in danyeloz-embeds. Each has a **Settings** block at the top of
 - **Share menus** (Featured Singles, Explore by Theme, Albums) add "Want more? Check my Official Site" and the home link after the song link on X, WhatsApp, Threads, Telegram and More apps. Facebook only takes a link, so it shares the song link alone. `SITE_LINE` in each widget's Settings.
 - Fit the box: Google Sites shrinks embeds on phones, so players and layouts size to the box (swipe rows, fit-to-box players).
 
-**Tests:** logic was tested with Node mocks of SpreadsheetApp, layouts with Playwright using mocked sheet and Apple data, at desktop and phone sizes, plus planted bad data. Test the same way after changes. The sync pages have their own tests in the private repo (`tests/widgets/`, see `tests/README.md`), and so do the own forms (`test_formscore.js`, `contact.js`, `sync_form.js`; `FormsSetup.gs` in `tests/unit/test_formssetup.js`), and the Inbox (`tests/unit/test_inbox.js`, `tests/ui/ib.js`), and the video playlists (`tests/unit/test_playlists.js`, `tests/widgets/videos.js`).
+**Tests:** logic was tested with Node mocks of SpreadsheetApp, layouts with Playwright using mocked sheet and Apple data, at desktop and phone sizes, plus planted bad data. Test the same way after changes. The sync pages have their own tests in the private repo (`tests/widgets/`, see `tests/README.md`), and so do the own forms (`test_formscore.js`, `contact.js`, `sync_form.js`; `FormsSetup.gs` in `tests/unit/test_formssetup.js`), and the Inbox (`tests/unit/test_inbox.js`, `tests/ui/ib.js`), and the video playlists (`tests/unit/test_playlists.js`, `tests/widgets/videos.js`), and the pre-save link and QR (`tests/unit/test_presave.js`, `tests/widgets/presave.js`).
 
 ---
 

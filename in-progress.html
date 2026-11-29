@@ -11,7 +11,8 @@
 <body>
 <!-- Danyel OZ: In Progress (Behind the Scenes page)
      Everything here comes from the Song Database, so it keeps itself up to date:
-       Coming next      the nearest release dated after today, with a Pre-save button (its Bandcamp page)
+       Coming next      the nearest release dated after today, with a Pre-save button (its DistroKid pre-save link,
+                        else its Bandcamp page) and a small Bandcamp player when the song has Bandcamp code
        Upcoming singles how many singles are scheduled, and when the next one lands
        Upcoming album   the next album (or EP, if no album is scheduled)
        1000 Songs       every row in the Song Database counts toward the goal
@@ -35,6 +36,9 @@
   .ip-btn { flex: none; height: 38px; padding: 0 14px; display: flex; align-items: center; border-radius: 10px; background: #f4f4f6;
     color: #050505; text-decoration: none; font-weight: 600; font-size: 13px; }
   .ip-btn:focus-visible { outline: 2px solid #f26b6b; outline-offset: 2px; }
+  .ip-bc { padding: 10px 14px 12px; flex: none; }
+  .ip-bc .ip-label { margin-bottom: 7px; }
+  .ip-bc iframe { display: block; border: 0; width: 100%; height: 42px; border-radius: 6px; }
   .ip-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: none; }
   a.ip-card { text-decoration: none; color: inherit; display: flex; }
   a.ip-card:hover { background: #111115; }
@@ -76,13 +80,15 @@
     ['Unreleased drafts', 'Songs still finding their shape', '/unfinished-demos-vault/unreleased-drafts'],
     ['Finished, Unfinished', 'Done, but not released', '/unfinished-demos-vault/finished-unfinished']
   ];
-  var PRESAVE    = ['bandcamp', 'spotify_link', 'appl_music_link', 'yt_video_link', 'amazon_link'];  // first valid one wins
+  var PRESAVE    = ['distro_kid_presave_url', 'bandcamp', 'spotify_link', 'appl_music_link', 'yt_video_link', 'amazon_link'];  // first valid one wins
+  var BC_LABEL   = 'Listen on Bandcamp';  // small player under Coming next ('' hides it)
   /* ============================================ */
 
   var SHEET_ID  = '1WD98RYgWPURqwtczPYEblCOOPFutAIO1jf42oSfbzPw';
   var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&gid=0';
   var BANDCAMP  = 'https://danyeloz.bandcamp.com/';
   var OK = {
+    distro_kid_presave_url: /^https:\/\/(www\.)?distrokid\.com\/hyperfollow\/[\w.-]+\/[\w.%-]+\/?$/i,
     spotify_link:    /^https:\/\/(open\.spotify\.com|spotify\.link)\//i,
     appl_music_link: /^https:\/\/(music|geo\.music|itunes)\.apple\.com\//i,
     yt_video_link:   /^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i,
@@ -113,6 +119,11 @@
   function bandcampPage(code) {
     var m = String(code || '').match(/href\s*=\s*["'](https:\/\/[\w-]+\.bandcamp\.com\/[\w\/.-]+)["']/i);
     return m ? m[1] : '';
+  }
+  // Small Bandcamp player address, rebuilt from the album or track number in the song's Bandcamp code (nothing else is used).
+  function bandcampSmall(code) {
+    var m = String(code || '').match(/src\s*=\s*["']https:\/\/bandcamp\.com\/EmbeddedPlayer\/[^"']*?\b(album|track)=(\d+)/i);
+    return m ? 'https://bandcamp.com/EmbeddedPlayer/' + m[1].toLowerCase() + '=' + m[2] + '/size=small/bgcol=333333/linkcol=f26b6b/transparent=true/' : '';
   }
   function presave(r) {
     for (var k = 0; k < PRESAVE.length; k++) {
@@ -171,6 +182,17 @@
       card.appendChild(el('p', 'ip-msg', 'New music is on the way. Check back soon.'));
     }
     box.appendChild(card);
+
+    /* Listen on Bandcamp: small player for the Coming next song */
+    var bcSrc = next.length && BC_LABEL ? bandcampSmall(next[0].r.bandcamp_embed) : '';
+    if (bcSrc) {
+      var bcCard = el('div', 'ip-card ip-bc');
+      bcCard.appendChild(el('p', 'ip-label', BC_LABEL));
+      var fr = document.createElement('iframe');
+      fr.src = bcSrc; fr.title = 'Bandcamp player: ' + next[0].r.song_title; fr.loading = 'lazy'; fr.setAttribute('seamless', '');
+      bcCard.appendChild(fr);
+      box.appendChild(bcCard);
+    }
 
     /* Tiles */
     var tiles = el('div', 'ip-tiles');
