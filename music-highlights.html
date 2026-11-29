@@ -109,6 +109,7 @@
   var USE_ACCENTS = false;      // true = each card uses its accentHex color from the sheet; false = the site's red for every card
   var PLAYER    = 'bandcamp';   // 'bandcamp' = Bandcamp player when the song has a code (cover + Preview Audio otherwise)
                                 // 'apple'    = always cover + Apple Music preview
+  var SQUARE    = true;         // true = square Bandcamp player (cover art with a play button, 1:1); false = the code as pasted
   var SHEET_ID  = '1WD98RYgWPURqwtczPYEblCOOPFutAIO1jf42oSfbzPw';
   var SHEET_GID = '1521214689';    // the music_highlights tab
   /* ============================================ */
@@ -171,6 +172,8 @@
     if (!m) return null;
     var src = m[1], size = (src.match(/\/size=(\w+)/) || [])[1] || 'large', art = (src.match(/\/artwork=(\w+)/) || [])[1] || '';
     var px = (String(code).match(/height\s*:\s*(\d+)px/i) || [])[1];
+    var id = src.match(/\/(album|track)=(\d+)/);
+    if (SQUARE && id) return { src: themed('https://bandcamp.com/EmbeddedPlayer/' + id[1] + '=' + id[2] + '/size=large/minimal=true/transparent=true/'), kind: 'square', h: 0 };
     var kind = /\/minimal=true/.test(src) ? 'square' : size === 'large' && art !== 'small' && art !== 'none' ? 'art' : 'strip';
     return { src: themed(src), kind: kind, h: px ? Number(px) : (size === 'small' ? 42 : 120) };
   }
@@ -287,7 +290,7 @@
     }
   }
 
-  /* Bandcamp players fill the card's width: square cover, plus about 120px of controls on the big player. */
+  /* Bandcamp players fill the card's width: the square player is as tall as it is wide; the big player adds about 120px of controls. */
   function fitPlayers() {
     [].forEach.call(document.querySelectorAll('.mh-bc'), function (f) {
       var w = f.parentNode.clientWidth - 2 * parseFloat(getComputedStyle(f.parentNode).paddingLeft);
