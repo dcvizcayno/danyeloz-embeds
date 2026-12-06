@@ -565,5 +565,22 @@
     "test": false,
     "metrics": {},
     "score": null
+  },
+  {
+    "id": "2129713580131905696",
+    "song": "Dahlia",
+    "hook": "release-out",
+    "link": "bandcamp",
+    "kind": "release",
+    "release": "out",
+    "text": "Today is the day. \"Dahlia\" is out now.\n\nThis song is about nostalgia, lost love, secret relationships, memories, and returning to a place that no longer exists. #NewMusic\nhttps://danyeloz.bandcamp.com/track/dahlia-2\n\nWant more? Check my Official Site https://www.danyeloz.info/home",
+    "posted_at": "2026-12-07T07:04+08:00",
+    "hour": 7,
+    "weekday": "Mon",
+    "revisions": 0,
+    "status": "posted",
+    "test": false,
+    "metrics": {},
+    "score": null
   }
 ]
