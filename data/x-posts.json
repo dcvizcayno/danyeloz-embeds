@@ -432,7 +432,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 18,
+      "impression_count": 19,
       "like_count": 1,
       "quote_count": 0,
       "reply_count": 0,
@@ -441,7 +441,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 0
     },
-    "score": 222.22
+    "score": 210.53
   },
   {
     "id": "2125214832291160568",
@@ -485,7 +485,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 19,
+      "impression_count": 23,
       "like_count": 2,
       "quote_count": 0,
       "reply_count": 1,
@@ -494,7 +494,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 1
     },
-    "score": 368.42
+    "score": 304.35
   },
   {
     "id": "2125756158778425729",
@@ -510,7 +510,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 14,
+      "impression_count": 16,
       "like_count": 1,
       "quote_count": 0,
       "reply_count": 1,
@@ -519,7 +519,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 1
     },
-    "score": 214.29,
+    "score": 187.5,
     "picked": false
   },
   {
@@ -538,7 +538,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 11,
+      "impression_count": 20,
       "like_count": 1,
       "quote_count": 0,
       "reply_count": 0,
@@ -547,7 +547,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 1
     },
-    "score": 363.64
+    "score": 200.0
   },
   {
     "id": "2127666609686765952",
@@ -563,8 +563,18 @@
     "revisions": 0,
     "status": "posted",
     "test": false,
-    "metrics": {},
-    "score": null
+    "metrics": {
+      "bookmark_count": 0,
+      "impression_count": 650,
+      "like_count": 1,
+      "quote_count": 0,
+      "reply_count": 0,
+      "retweet_count": 0,
+      "engagements": 2,
+      "url_link_clicks": 0,
+      "user_profile_clicks": 1
+    },
+    "score": 1.54
   },
   {
     "id": "2129713580131905696",
@@ -580,7 +590,17 @@
     "revisions": 0,
     "status": "posted",
     "test": false,
-    "metrics": {},
-    "score": null
+    "metrics": {
+      "bookmark_count": 0,
+      "impression_count": 231,
+      "like_count": 0,
+      "quote_count": 0,
+      "reply_count": 0,
+      "retweet_count": 0,
+      "engagements": 0,
+      "url_link_clicks": 0,
+      "user_profile_clicks": 0
+    },
+    "score": 0.0
   }
 ]
