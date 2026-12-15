@@ -1,6 +1,6 @@
 # Danyel OZ X post agent
 
-Picks a song from the Song Database (any song with a `bandcamp_embed`), drafts an X post that links to its Bandcamp page, and waits for your OK.
+Picks a song from the Song Database (any song with a `bandcamp_embed`), drafts an X post that links to its Bandcamp page (plus Spotify and Apple Music when the song has them), and waits for your OK.
 
 ## How it works
 

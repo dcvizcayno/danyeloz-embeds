@@ -5,7 +5,8 @@ Commands:
   draft            pick a song, write a post, open an approval issue
   handle           react to a ticked box on an approval issue (Post / Revise)
   metrics          pull numbers for logged posts, update the playbook, open a weekly report
-  release          automatic release posts at 1 AM Manila: "coming soon" 7 days ahead, "out now" on the day
+  release          automatic release posts: "coming soon" at 1 AM Manila (1 to 7 days ahead, with the pre-save link),
+                   "out now" at noon Manila on the day (with the Spotify and Apple Music links)
 
 Runs in GitHub Actions. Standard library only.
 Without X keys it runs in test mode: everything works except the real post.
@@ -78,7 +79,34 @@ def sheet_rows():
         text = open(os.environ['SONGS_CSV'], encoding='utf-8').read()
     else:
         _, text = http('GET', CONFIG['song_csv'])
-    return list(csv.DictReader(io.StringIO(text)))
+    # Headers are matched without case: the sheet has "distro_kid_presave_URL".
+    return [{(k or '').strip().lower(): v for k, v in r.items()} for r in csv.DictReader(io.StringIO(text))]
+
+
+SPOTIFY_RE = re.compile(r'^https://open\.spotify\.com/(intl-[a-z-]+/)?(track|album)/[A-Za-z0-9]+')
+APPLE_RE = re.compile(r'^https://music\.apple\.com/[a-z]{2}/(album|song)/[^\s"<>]+$')
+PRESAVE_RE = re.compile(r'^https://(www\.)?distrokid\.com/hyperfollow/[\w.-]+/[\w.%-]+/?$', re.I)
+
+
+def spotify_link(r):
+    u = (r.get('spotify_link') or '').strip()
+    m = SPOTIFY_RE.match(u)
+    return m.group(0) if m else ''  # drops ?si= tracking
+
+
+def apple_link(r):
+    u = (r.get('appl_music_link') or '').strip()
+    return u if APPLE_RE.match(u) else ''
+
+
+def presave_link(r):
+    u = (r.get('distro_kid_presave_url') or '').strip()
+    return u if PRESAVE_RE.match(u) else ''
+
+
+def store_links(r):
+    """Spotify and Apple Music, when the row has real links for them."""
+    return [(name, u) for name, u in (('Spotify', spotify_link(r)), ('Apple Music', apple_link(r))) if u]
 
 
 def bandcamp_url(code):
@@ -105,6 +133,7 @@ def songs():
             'description': (r.get('song_description') or '').strip(),
             'youtube': re.sub(r'[?&](si|feature|pp)=[^&]*', '', yt).replace('&', '?', 1) if 'youtu.be' in yt else yt.split('&')[0],
             'bandcamp': bc_url,
+            'stores': store_links(r),
         })
     return out
 
@@ -179,23 +208,35 @@ def site_footer():
     return f'\n\n{line} {url}' if line and url.startswith('https://') else ''
 
 
-def post_budget():
-    # X counts every link as 23 characters. Song link: newline + 23. Footer: blank line + words + space + 23.
+def link_block(links):
+    """One labelled link per line, after a blank line: "Spotify: https://..."."""
+    return ('\n\n' + '\n'.join(f'{name}: {url}' for name, url in links)) if links else ''
+
+
+def post_budget(links=()):
+    # X counts every link as 23 characters. Links: blank line, then "Name: " + 23 per line.
+    # Footer: blank line + words + space + 23.
     line = CONFIG.get('site_line', '').strip()
-    return 280 - 24 - ((len(line) + 3 + 23) if site_footer() else 0)
+    used = sum(len(name) + 2 + 23 for name, _ in links) + (len(links) + 1 if links else 0)
+    return 280 - used - ((len(line) + 3 + 23) if site_footer() else 0)
 
 
-def finish(text, url):
-    budget = post_budget()
+def finish(text, links):
+    budget = post_budget(links)
     text = text.strip()
     if len(text) > budget:
         text = text[:budget - 1].rsplit(' ', 1)[0] + '…'
-    return text + '\n' + url + site_footer()
+    return text + link_block(links) + site_footer()
+
+
+def draft_links(song, link):
+    main = ('YouTube', song['youtube']) if (link == 'youtube' and song['youtube']) else ('Bandcamp', song['bandcamp'])
+    return [main] + list(song.get('stores') or [])
 
 
 def write_post(song, hook, link, note=''):
-    url = song['youtube'] if (link == 'youtube' and song['youtube']) else song['bandcamp']
-    budget = post_budget()
+    url = draft_links(song, link)
+    budget = post_budget(url)
     if ANTHROPIC_KEY:
         text = write_with_claude(song, hook, link, note, budget)
         if text:
@@ -221,7 +262,7 @@ def write_with_claude(song, hook, link, note, budget):
 Song: "{song['title']}" ({song['genre']}, {song['type']}, released {song['date']})
 About the song: {song['description'][:1500]}
 Approach: {hooks.get(hook, hooks['invite'])}.
-The {'YouTube video' if link == 'youtube' else 'Bandcamp page'} link is added after your text, so do not include any link.
+The {'YouTube video' if link == 'youtube' else 'Bandcamp page'}{', Spotify and Apple Music' if song.get('stores') else ''} links are added after your text, so do not include any link.
 Voice rules:
 {rules}
 Hard limit: {budget} characters. Output only the post text."""
@@ -472,9 +513,9 @@ SOON_DAYS = 7
 
 RELEASE_TEMPLATES = {
     # Fallback only (used when no ANTHROPIC_API_KEY). Built from the song's own story line.
-    'soon': ['{line}\n\n"{title}" comes out {when}. Pre-order it on Bandcamp. #NewMusic',
-             '"{title}" comes out {when}.\n\n{line}\n\nPre-order on Bandcamp. #NewMusic'],
-    'soon_bare': ['New song {when}: "{title}". Pre-order it on Bandcamp. #NewMusic'],
+    'soon': ['{line}\n\n"{title}" comes out {when}. {cta} #NewMusic',
+             '"{title}" comes out {when}.\n\n{line}\n\n{cta} #NewMusic'],
+    'soon_bare': ['New song {when}: "{title}". {cta} #NewMusic'],
     'out': ['"{title}" is out today.\n\n{line} #NewMusic',
             'Today is the day. "{title}" is out now.\n\n{line} #NewMusic'],
     'out_bare': ['"{title}" is out today. Headphones on. #NewMusic'],
@@ -489,31 +530,40 @@ def when_text(left):
     return 'tomorrow' if left == 1 else 'in a week' if left == 7 else f'in {left} days'
 
 
-def write_release(song, stage, left, url):
-    budget = post_budget()
+def release_cta(links):
+    names = [n for n, _ in links]
+    if 'Pre-save on Spotify' in names:
+        return 'Pre-save it on Spotify' + (' or pre-order on Bandcamp.' if 'Bandcamp' in names else '.')
+    return 'Pre-order it on Bandcamp.'
+
+
+def write_release(song, stage, left, links):
+    budget = post_budget(links)
     if ANTHROPIC_KEY:
-        text = write_release_with_claude(song, stage, left, budget)
+        text = write_release_with_claude(song, stage, left, budget, links)
         if text:
-            return finish(text, url)
+            return finish(text, links)
     pick = random.random()
     for limit in (140, 100, 60):  # shorten the story line before cutting the post
         line = first_sentences(song['description'], limit)
         key = stage if line else stage + '_bare'
         options = RELEASE_TEMPLATES[key]
-        text = options[int(pick * len(options))].format(title=song['title'], line=line, when=when_text(left))
+        text = options[int(pick * len(options))].format(title=song['title'], line=line, when=when_text(left),
+                                                        cta=release_cta(links))
         if len(text) <= budget:
             break
-    return finish(text, url)
+    return finish(text, links)
 
 
-def write_release_with_claude(song, stage, left, budget):
+def write_release_with_claude(song, stage, left, budget, links=()):
     rules = '\n'.join('- ' + r for r in CONFIG['voice_rules'])
-    moment = (f'announce that the song comes out {when_text(left)} and that it can be pre-ordered on Bandcamp'
-              if stage == 'soon' else 'announce that the song is out today')
+    names = ', '.join(n for n, _ in links) or 'Bandcamp'
+    moment = (f'announce that the song comes out {when_text(left)} and invite people to {release_cta(links)[:-1].lower()}'
+              if stage == 'soon' else 'announce that the song is out today and where to listen')
     prompt = f"""Write one X post for musician Danyel OZ. The goal: {moment}.
 Song: "{song['title']}" ({song['genre']}, {song['type']}, release date {song['date']})
 About the song: {song['description'][:1500]}
-The Bandcamp link is added after your text, so do not include any link.
+Labelled links ({names}) are added after your text, so do not include any link.
 Voice rules:
 {rules}
 Hard limit: {budget} characters. Output only the post text."""
@@ -540,10 +590,23 @@ def release_done(log):
     return done
 
 
+def release_links(r, stage):
+    """'soon': the pre-save link, then Bandcamp. 'out': Bandcamp, Spotify, Apple Music. Only links that are really there."""
+    bc = bandcamp_url(r.get('bandcamp_embed'))
+    if stage == 'soon':
+        links = [('Pre-save on Spotify', presave_link(r)), ('Bandcamp', bc)]
+    else:
+        links = [('Bandcamp', bc)] + store_links(r)
+    return [(n, u) for n, u in links if u]
+
+
 def cmd_release():
-    """Runs every night at 1 AM Manila. Posts at most one release post per night, without approval:
-    'out' when a song's release date is today, otherwise 'soon' when a song is 1 to 7 days away.
-    Each song gets each post once. A missed night is not made up later, so nothing says "out today" on the wrong day."""
+    """Posts at most one release post per run, without approval. Two runs a day:
+    1 AM Manila (RELEASE_STAGE=soon): 'soon' when a song is 1 to 7 days away, with the pre-save link.
+    Noon Manila (RELEASE_STAGE=out): 'out' when a song's release date is today, with Bandcamp, Spotify and
+    Apple Music, so there's the morning to add the Spotify link. A blank RELEASE_STAGE (run by hand) checks both.
+    Each song gets each post once. A missed run is not made up later, so nothing says "out today" on the wrong day."""
+    only = os.environ.get('RELEASE_STAGE', '').strip()
     log = load(LOG_PATH, [])
     today = today_manila()
     done = release_done(log)
@@ -555,6 +618,8 @@ def cmd_release():
             continue
         left = (date.fromisoformat(m.group(1)) - today).days
         stage = 'out' if left == 0 else 'soon' if 1 <= left <= SOON_DAYS else ''
+        if stage and only and stage != only:
+            continue
         if stage and (title, stage) not in done:
             due.append((0 if stage == 'out' else 1, abs(left), title, stage, left, r))
     if not due:
@@ -562,11 +627,12 @@ def cmd_release():
         return
     due.sort(key=lambda x: x[:3])
     _, _, title, stage, left, r = due[0]
-    url = bandcamp_url(r.get('bandcamp_embed'))
-    if not url:
-        msg = (f'"{title}" comes out {r.get("release_date")}, but its row has no Bandcamp code, so the '
-               f'{"coming soon" if stage == "soon" else "out now"} post was skipped. Add the code in the admin app '
-               'and it goes out at the next 1 AM run.')
+    links = release_links(r, stage)
+    if not links:
+        msg = (f'"{title}" comes out {r.get("release_date")}, but its row has no links to share '
+               f'({"pre-save or Bandcamp" if stage == "soon" else "Bandcamp, Spotify or Apple Music"}), so the '
+               f'{"coming soon" if stage == "soon" else "out now"} post was skipped. Add a link in the admin app '
+               f'and it goes out at the next {"1 AM" if stage == "soon" else "noon"} run.')
         print(msg)
         if GH_TOKEN and not os.environ.get('DRY_RUN'):
             open_ = gh('GET', f'/repos/{REPO}/issues?labels=x-release-skipped&state=open')
@@ -576,13 +642,16 @@ def cmd_release():
         return
     song = {'title': title, 'genre': (r.get('song_genre') or '').strip(), 'type': (r.get('release_type') or '').strip(),
             'date': (r.get('release_date') or '').strip(), 'description': (r.get('song_description') or '').strip()}
-    text = write_release(song, stage, left, url)
+    text = write_release(song, stage, left, links)
+    names = [n for n, _ in links]
+    missing = [n for n in (['Pre-save on Spotify'] if stage == 'soon' else ['Spotify', 'Apple Music']) if n not in names]
     if os.environ.get('DRY_RUN'):
-        print(f'DRY RUN ({stage}, {left} days):\n{text}')
+        print(f'DRY RUN ({stage}, {left} days):\n{text}' + (f'\n(no {", ".join(missing)} link yet)' if missing else ''))
         return
     res = x_post(text)
     now = datetime.now(MANILA)
     log.append({'id': res['id'], 'song': title, 'hook': 'release-' + stage, 'link': 'bandcamp', 'kind': 'release',
+                'links': names,
                 'release': stage, 'text': text, 'posted_at': now.isoformat(timespec='minutes'), 'hour': now.hour,
                 'weekday': now.strftime('%a'), 'revisions': 0, 'status': 'posted', 'test': bool(res.get('test')),
                 'metrics': {}, 'score': None})
@@ -593,8 +662,10 @@ def cmd_release():
         meta = json.dumps({'song': title, 'stage': stage})
         it = gh('POST', f'/repos/{REPO}/issues', {
             'title': f'Posted to X: {title} ({label})',
-            'body': ('🧪 Test mode: logged, nothing went to X.' if res.get('test') else '✅ Posted automatically at 1 AM Manila.')
-                    + link + f'\n\n> {text}\n\n<!-- release:{meta} -->',
+            'body': ('🧪 Test mode: logged, nothing went to X.' if res.get('test')
+                     else f'✅ Posted automatically at {"1 AM" if stage == "soon" else "noon"} Manila.')
+                    + link + (f'\n\nNo {" or ".join(missing)} link in the sheet yet, so the post went out without it.' if missing else '')
+                    + '\n\n> ' + text.replace('\n', '\n> ') + f'\n\n<!-- release:{meta} -->',
             'labels': ['x-release'], 'assignees': [OWNER]})
         gh('PATCH', f'/repos/{REPO}/issues/{it["number"]}', {'state': 'closed'})
     print('POSTED')
