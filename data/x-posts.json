@@ -687,5 +687,26 @@
       "user_profile_clicks": 1
     },
     "score": 0.0
+  },
+  {
+    "id": "2134977431253508320",
+    "song": "Kareena",
+    "hook": "release-out",
+    "link": "bandcamp",
+    "kind": "release",
+    "links": [
+      "Bandcamp",
+      "Spotify"
+    ],
+    "release": "out",
+    "text": "\"Kareena\" is out today.\n\nSome memories fade. Others quietly become part of who we are. #NewMusic\n\nBandcamp: https://danyeloz.bandcamp.com/album/kareena-onsra\nSpotify: https://open.spotify.com/track/0knDgYj584Llh6c6EReivu\n\nWant more? Check my Official Site https://www.danyeloz.info/home",
+    "posted_at": "2026-12-21T19:41+08:00",
+    "hour": 19,
+    "weekday": "Mon",
+    "revisions": 0,
+    "status": "posted",
+    "test": false,
+    "metrics": {},
+    "score": null
   }
 ]
