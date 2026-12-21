@@ -41,15 +41,15 @@
     "metrics": {
       "bookmark_count": 0,
       "impression_count": 19,
-      "like_count": 2,
+      "like_count": 0,
       "quote_count": 0,
       "reply_count": 1,
-      "retweet_count": 1,
-      "engagements": 7,
+      "retweet_count": 0,
+      "engagements": 4,
       "url_link_clicks": 0,
       "user_profile_clicks": 1
     },
-    "score": 368.42
+    "score": 105.26
   },
   {
     "id": "2119977736408059946",
@@ -457,7 +457,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 31,
+      "impression_count": 32,
       "like_count": 1,
       "quote_count": 0,
       "reply_count": 0,
@@ -466,7 +466,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 0
     },
-    "score": 129.03,
+    "score": 125.0,
     "picked": false
   },
   {
@@ -485,7 +485,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 24,
+      "impression_count": 25,
       "like_count": 2,
       "quote_count": 0,
       "reply_count": 1,
@@ -494,7 +494,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 1
     },
-    "score": 291.67
+    "score": 280.0
   },
   {
     "id": "2125756158778425729",
@@ -510,7 +510,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 17,
+      "impression_count": 18,
       "like_count": 1,
       "quote_count": 0,
       "reply_count": 1,
@@ -519,7 +519,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 1
     },
-    "score": 176.47,
+    "score": 166.67,
     "picked": false
   },
   {
@@ -538,7 +538,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 21,
+      "impression_count": 22,
       "like_count": 1,
       "quote_count": 0,
       "reply_count": 0,
@@ -547,7 +547,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 1
     },
-    "score": 190.48
+    "score": 181.82
   },
   {
     "id": "2127666609686765952",
@@ -565,7 +565,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 682,
+      "impression_count": 683,
       "like_count": 1,
       "quote_count": 0,
       "reply_count": 0,
@@ -574,7 +574,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 1
     },
-    "score": 1.47
+    "score": 1.46
   },
   {
     "id": "2129713580131905696",
@@ -592,7 +592,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 1036,
+      "impression_count": 1038,
       "like_count": 0,
       "quote_count": 0,
       "reply_count": 0,
@@ -619,7 +619,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 3,
+      "impression_count": 6,
       "like_count": 0,
       "quote_count": 0,
       "reply_count": 0,
@@ -646,7 +646,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 4,
+      "impression_count": 7,
       "like_count": 0,
       "quote_count": 0,
       "reply_count": 0,
@@ -655,7 +655,7 @@
       "url_link_clicks": 1,
       "user_profile_clicks": 0
     },
-    "score": 500.0
+    "score": 285.71
   },
   {
     "id": "2132825349155062158",
@@ -675,7 +675,17 @@
     "revisions": 0,
     "status": "posted",
     "test": false,
-    "metrics": {},
-    "score": null
+    "metrics": {
+      "bookmark_count": 0,
+      "impression_count": 47,
+      "like_count": 0,
+      "quote_count": 0,
+      "reply_count": 0,
+      "retweet_count": 0,
+      "engagements": 1,
+      "url_link_clicks": 0,
+      "user_profile_clicks": 1
+    },
+    "score": 0.0
   }
 ]
