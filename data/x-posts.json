@@ -708,5 +708,26 @@
     "test": false,
     "metrics": {},
     "score": null
+  },
+  {
+    "id": "2135492730507722892",
+    "song": "How'd I Let You Go So Easy?",
+    "hook": "release-soon",
+    "link": "bandcamp",
+    "kind": "release",
+    "links": [
+      "Pre-save on Spotify",
+      "Bandcamp"
+    ],
+    "release": "soon",
+    "text": "New song in 5 days: \"How'd I Let You Go So Easy?\". Pre-save it on Spotify or pre-order on Bandcamp. #NewMusic\n\nPre-save on Spotify: https://distrokid.com/hyperfollow/danyeloz/howd-i-let-you-go-so-easy\nBandcamp: https://danyeloz.bandcamp.com/track/howd-i-let-you-go-so-easy\n\nWant more? Check my Official Site https://www.danyeloz.info/home",
+    "posted_at": "2026-12-23T05:48+08:00",
+    "hour": 5,
+    "weekday": "Wed",
+    "revisions": 0,
+    "status": "posted",
+    "test": false,
+    "metrics": {},
+    "score": null
   }
 ]
