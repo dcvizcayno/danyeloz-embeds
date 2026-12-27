@@ -729,5 +729,26 @@
     "test": false,
     "metrics": {},
     "score": null
+  },
+  {
+    "id": "2137296112327217272",
+    "song": "Play pretend",
+    "hook": "release-soon",
+    "link": "bandcamp",
+    "kind": "release",
+    "links": [
+      "Pre-save on Spotify",
+      "Bandcamp"
+    ],
+    "release": "soon",
+    "text": "\"Play pretend\" comes out in a week.\n\nIt takes me two verses to admit what I did in three words.\n\nPre-save it on Spotify or pre-order on…\n\nPre-save on Spotify: https://distrokid.com/hyperfollow/danyeloz/play-pretend\nBandcamp: https://danyeloz.bandcamp.com/track/play-pretend\n\nWant more? Check my Official Site https://www.danyeloz.info/home",
+    "posted_at": "2026-12-28T05:14+08:00",
+    "hour": 5,
+    "weekday": "Mon",
+    "revisions": 0,
+    "status": "posted",
+    "test": false,
+    "metrics": {},
+    "score": null
   }
 ]
