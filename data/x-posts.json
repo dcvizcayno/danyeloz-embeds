@@ -780,5 +780,25 @@
       "user_profile_clicks": 0
     },
     "score": 0.0
+  },
+  {
+    "id": "2137533162783662446",
+    "song": "How'd I Let You Go So Easy?",
+    "hook": "release-out",
+    "link": "bandcamp",
+    "kind": "release",
+    "links": [
+      "Bandcamp"
+    ],
+    "release": "out",
+    "text": "\"How'd I Let You Go So Easy?\" is out today.\n\nHave you ever let someone walk away, only to realize years later that you never really let them go? #NewMusic\n\nBandcamp: https://danyeloz.bandcamp.com/track/howd-i-let-you-go-so-easy\n\nWant more? Check my Official Site https://www.danyeloz.info/home",
+    "posted_at": "2026-12-28T20:56+08:00",
+    "hour": 20,
+    "weekday": "Mon",
+    "revisions": 0,
+    "status": "posted",
+    "test": false,
+    "metrics": {},
+    "score": null
   }
 ]
