@@ -167,7 +167,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 6,
+      "impression_count": 7,
       "like_count": 1,
       "quote_count": 0,
       "reply_count": 0,
@@ -176,7 +176,7 @@
       "url_link_clicks": 0,
       "user_profile_clicks": 0
     },
-    "score": 166.67,
+    "score": 142.86,
     "picked": true
   },
   {
@@ -619,7 +619,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 6,
+      "impression_count": 7,
       "like_count": 0,
       "quote_count": 0,
       "reply_count": 0,
@@ -646,7 +646,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 7,
+      "impression_count": 9,
       "like_count": 0,
       "quote_count": 0,
       "reply_count": 0,
@@ -655,7 +655,7 @@
       "url_link_clicks": 1,
       "user_profile_clicks": 0
     },
-    "score": 285.71
+    "score": 222.22
   },
   {
     "id": "2132825349155062158",
@@ -677,7 +677,7 @@
     "test": false,
     "metrics": {
       "bookmark_count": 0,
-      "impression_count": 47,
+      "impression_count": 49,
       "like_count": 0,
       "quote_count": 0,
       "reply_count": 0,
@@ -706,8 +706,18 @@
     "revisions": 0,
     "status": "posted",
     "test": false,
-    "metrics": {},
-    "score": null
+    "metrics": {
+      "bookmark_count": 0,
+      "impression_count": 66,
+      "like_count": 1,
+      "quote_count": 0,
+      "reply_count": 0,
+      "retweet_count": 0,
+      "engagements": 2,
+      "url_link_clicks": 0,
+      "user_profile_clicks": 1
+    },
+    "score": 15.15
   },
   {
     "id": "2135492730507722892",
@@ -727,8 +737,18 @@
     "revisions": 0,
     "status": "posted",
     "test": false,
-    "metrics": {},
-    "score": null
+    "metrics": {
+      "bookmark_count": 0,
+      "impression_count": 63,
+      "like_count": 1,
+      "quote_count": 0,
+      "reply_count": 1,
+      "retweet_count": 1,
+      "engagements": 6,
+      "url_link_clicks": 0,
+      "user_profile_clicks": 3
+    },
+    "score": 95.24
   },
   {
     "id": "2137296112327217272",
@@ -748,7 +768,17 @@
     "revisions": 0,
     "status": "posted",
     "test": false,
-    "metrics": {},
-    "score": null
+    "metrics": {
+      "bookmark_count": 0,
+      "impression_count": 7,
+      "like_count": 0,
+      "quote_count": 0,
+      "reply_count": 0,
+      "retweet_count": 0,
+      "engagements": 0,
+      "url_link_clicks": 0,
+      "user_profile_clicks": 0
+    },
+    "score": 0.0
   }
 ]
